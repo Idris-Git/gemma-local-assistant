@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <title>Orbit — Local AI</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark">✳</div>
+        <div class="brand-copy"><strong>orbit</strong><span>YOUR PRIVATE AI DESK</span></div>
+        <button class="icon-button mobile-close" id="closeSidebar" aria-label="Close sidebar">×</button>
+      </div>
+      <button class="new-chat-button" id="newChat"><span>＋</span> New conversation</button>
+      <div class="sidebar-heading">RECENT CONVERSATIONS</div>
+      <div class="history-list" id="historyList"><div class="empty-history">Your conversations will appear here.</div></div>
+      <div class="sidebar-bottom">
+        <div class="connection-card"><span class="connection-led" id="connectionLed"></span><div><strong id="connectionLabel">Checking Ollama…</strong><small id="connectionDetail">localhost:11434</small></div></div>
+        <button class="settings-link" id="openSettings"><span>⚙</span> Settings & connection</button>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="openSidebar" aria-label="Open sidebar">☰</button>
+        <div class="topbar-title"><span class="eyebrow">LOCAL WORKSPACE</span><strong id="topbarChatTitle">New conversation</strong></div>
+        <div class="topbar-actions"><span class="local-pill"><i></i> Runs on your device</span><button class="icon-button" id="topSettings" title="Settings">⚙</button></div>
+      </header>
+
+      <section class="settings-panel hidden" id="settingsPanel">
+        <div class="settings-head"><div><span class="eyebrow">CONFIGURATION</span><h2>Connection settings</h2></div><button class="icon-button" id="closeSettings" aria-label="Close settings">×</button></div>
+        <div class="settings-grid">
+          <label class="field-label">Ollama server address<input id="serverUrl" type="url" value="http://127.0.0.1:11434" spellcheck="false"></label>
+          <label class="field-label">Model<select id="modelSelect"><option value="">Connect to load models…</option></select></label>
+          <label class="field-label custom-model-field" id="customModelWrap">Or enter model name<input id="customModel" placeholder="e.g. gemma4:e2b" spellcheck="false"></label>
+          <div class="settings-buttons"><button class="button button-primary" id="testConnection">Test connection</button><button class="button button-quiet" id="reloadModels">Reload models</button></div>
+        </div>
+        <div class="connection-message" id="connectionMessage">Use the exact model tag shown by <code>ollama list</code>.</div>
+        <div class="cors-help"><strong>If this page cannot connect:</strong><ol><li>Quit Ollama from its Windows system-tray icon.</li><li>Open PowerShell and run <code>$env:OLLAMA_ORIGINS="*"</code></li><li>Then run <code>ollama serve</code> and keep that window open.</li></ol><span>Do not start a second server while one is already using port 11434.</span></div>
+      </section>
+
+      <section class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-orb"><span>✳</span></div>
+        <div class="eyebrow">A PRIVATE AI THAT STAYS LOCAL</div>
+        <h1>What are we<br><em>working on?</em></h1>
+        <p>Ask questions, explore ideas, or bring your files into the conversation. Your prompts go to your own Ollama server.</p>
+        <div class="prompt-cards">
+          <button class="prompt-card" data-prompt="Explain a difficult topic in simple steps."><span class="card-icon violet">✧</span><strong>Learn something</strong><small>Explain a topic clearly</small></button>
+          <button class="prompt-card" data-prompt="Help me review and improve this text."><span class="card-icon blue">⌁</span><strong>Write & refine</strong><small>Draft, rewrite, and edit</small></button>
+          <button class="prompt-card" data-prompt="Analyze the attached files and summarize the key information."><span class="card-icon amber">▤</span><strong>Understand files</strong><small>Find details across sources</small></button>
+        </div>
+      </section>
+
+      <section class="conversation hidden" id="conversation"><div class="message-list" id="messageList"></div></section>
+
+      <section class="composer-zone">
+        <div class="attachment-tray hidden" id="attachmentTray"></div>
+        <div class="composer-wrap">
+          <div class="composer-tools"><button class="tool-button" id="attachButton" title="Attach files">＋ <span>Attach</span></button><span class="composer-model" id="composerModel">Gemma · local</span></div>
+          <textarea id="promptInput" rows="1" placeholder="Message Orbit… (Enter to send, Shift + Enter for a new line)"></textarea>
+          <div class="composer-bottom"><span class="composer-hint">AI can make mistakes. Check important information.</span><div class="send-actions"><button class="stop-button hidden" id="stopButton">■ Stop</button><button class="send-button" id="sendButton" aria-label="Send message">↑</button></div></div>
+        </div>
+        <div class="composer-footnote">Orbit is a front end for Ollama. It does not automatically have web search or external tools.</div>
+      </section>
+    </main>
+  </div>
+  <div class="mobile-scrim hidden" id="mobileScrim"></div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
