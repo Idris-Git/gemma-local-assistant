@@ -42,6 +42,17 @@
     const chat = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), title: 'New conversation', updated: Date.now(), messages: [] };
     state.chats.unshift(chat); state.activeChat = chat.id; renderHistory(); renderActiveChat(); saveState(); ui.prompt.focus();
   }
+  function deleteChat(chatId) {
+    const chat = state.chats.find(item => item.id === chatId);
+    if (!chat || !window.confirm(`Delete "${chat.title || 'New conversation'}"? This cannot be undone.`)) return;
+    if (chatId === state.activeChat && state.busy) state.controller?.abort();
+    state.chats = state.chats.filter(item => item.id !== chatId);
+    if (chatId === state.activeChat) {
+      state.activeChat = state.chats.slice().sort((a, b) => b.updated - a.updated)[0]?.id || null;
+    }
+    renderHistory(); renderActiveChat(); saveState();
+    notify('Conversation deleted');
+  }
   function ensureChat(firstPrompt) {
     let chat = activeChat(); if (!chat) { createChat(); chat = activeChat(); }
     if (chat.title === 'New conversation' && firstPrompt) chat.title = firstPrompt.trim().slice(0, 42) || 'New conversation';
@@ -51,9 +62,14 @@
     ui.history.innerHTML = '';
     if (!state.chats.length) { ui.history.innerHTML = '<div class="empty-history">Your conversations will appear here.</div>'; return; }
     state.chats.slice().sort((a,b) => b.updated-a.updated).forEach(chat => {
+      const row = document.createElement('div'); row.className = 'history-row';
       const button = document.createElement('button'); button.className = 'history-item' + (chat.id === state.activeChat ? ' active' : '');
       button.textContent = chat.title || 'New conversation'; button.title = button.textContent;
-      button.onclick = () => { state.activeChat = chat.id; renderHistory(); renderActiveChat(); }; ui.history.append(button);
+      button.onclick = () => { state.activeChat = chat.id; renderHistory(); renderActiveChat(); };
+      const remove = document.createElement('button'); remove.className = 'history-delete'; remove.type = 'button';
+      remove.textContent = '×'; remove.title = `Delete ${chat.title || 'New conversation'}`; remove.setAttribute('aria-label', remove.title);
+      remove.onclick = () => deleteChat(chat.id);
+      row.append(button, remove); ui.history.append(row);
     });
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }

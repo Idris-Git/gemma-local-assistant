@@ -42,6 +42,7 @@ Assistant answers can be saved as TXT, PDF or PNG. PNG is a picture of the plain
 NOTES
 - Ollama generation runs locally. PDF/DOCX/XLSX reading and PDF export libraries load from CDNs, so an internet connection is needed to load those libraries. Plain chat and basic text files do not need those libraries.
 - Chat text and settings are saved in this browser's local storage. Attached file contents are not saved after a page reload.
+- Delete a conversation with the × button beside it in the Recent Conversations list.
 - The app does not include web search or external agent tools.
 - If you use a different port or host, change the Ollama server address in Settings.
 - Avoid exposing Ollama to untrusted networks. OLLAMA_ORIGINS=* is convenient for local development, but broad; keep Ollama bound to localhost.
